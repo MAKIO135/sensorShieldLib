@@ -37,11 +37,10 @@ SensorShield board;
 ```cpp
 board.init();
 ```
-- Support initialisation with different Stream:
+- Support for initialisation with different Stream:
 ```cpp
 Serial.begin(115200);
 board.init(Serial);
-```
 ```
 - Easy digital/analog sensor attach:
 ```cpp
