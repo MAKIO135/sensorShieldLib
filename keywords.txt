@@ -7,9 +7,7 @@ SensorShield 	KEYWORD1
 
 # Methods and Functions (KEYWORD2)
 init	KEYWORD2
-setDigitalPinsRange	KEYWORD2
-setAnalogPinsRange	KEYWORD2
-addSensor	KEYWORD2
+addFunctionSensor	KEYWORD2
 setSensorSensitivity	KEYWORD2
 setSensorLimits	KEYWORD2
 setSensorFunction	KEYWORD2
