@@ -37,8 +37,8 @@ void setup(){
     server.begin();
 
     board.init(); // initialise instance
-    board.addSensor( "btn", 2, INPUT_PULLUP ); // add a digital sensor on pin 2 with INPUT_PULLUP pinMode
-    board.addSensor( "pot", A0 ); // add an analog sensor on pin A0
+    board.addDigitalSensor( "btn", 2, INPUT_PULLUP ); // add a digital sensor on pin 2 with INPUT_PULLUP pinMode
+    board.addDigitalSensor( "pot", A0 ); // add an analog sensor on pin A0
     board.setSensorSensitivity( "pot", 2 ); // set sensitivity for sensor "pot"
     board.emitLightOnChange( 8 ); // setup a led on pin 8
 

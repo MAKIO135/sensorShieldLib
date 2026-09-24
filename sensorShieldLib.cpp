@@ -17,106 +17,67 @@ void SensorShield::init(Stream &stream) {
 }
 
 void SensorShield::initValues() {
-	// default values for Arduino UNO
-	digitalPinMin = 2;
-	digitalPinMax = 13;
-	analogPinMin = A0;
-	analogPinMax = A5;
 	nbSensors = 0;
-	sensitivity = 1;
-	analogMin = 0;
-	analogMax = 1023;
 	indicatorLedPin = NULL;
 	turnLightOn = false;
 }
 
 /////////////////////////////////////////////////////////////////////
-void SensorShield::setDigitalPinsRange(int pinMin, int pinMax) {
-	digitalPinMin = pinMin;
-	digitalPinMax = pinMax;
+void SensorShield::addDigitalSensor(String sensorID, int pin) {
+	addDigitalSensor(sensorID, pin, INPUT);
 }
 
-void SensorShield::setAnalogPinsRange(int pinMin, int pinMax) {
-	analogPinMin = pinMin;
-	analogPinMax = pinMax;
-}
-
-/////////////////////////////////////////////////////////////////////
-void SensorShield::addSensor(String sensorID, int pin) {
-	addSensor(sensorID, pin, INPUT);
-}
-
-void SensorShield::addSensor(String sensorID, int pin, int pinmode) {
-	if((pin >= digitalPinMin && pin <= digitalPinMax) 
-		|| (pin >= analogPinMin && pin <= analogPinMax)) {
-
-		sensors[nbSensors].sensorID = sensorID;
-		sensors[nbSensors].pin = pin;
-		sensors[nbSensors].value = 0;
-		sensors[nbSensors].fValue = 0;
-		sensors[nbSensors].sensitivity = sensitivity;
-		sensors[nbSensors].type = SIMPLE;
-
-		if(pin >= digitalPinMin && pin <= digitalPinMax) {
-			addDigitalSensor(pin, pinmode);
-		}
-		else {
-			addAnalogSensor();
-		}
-
-		nbSensors++;
-	} 
-}
-
-void SensorShield::addDigitalSensor(int pin, int pinmode) {
+void SensorShield::addDigitalSensor(String sensorID, int pin, int pinmode) {
+	sensors[nbSensors].sensorID = sensorID;
+	sensors[nbSensors].pin = pin;
+	sensors[nbSensors].value = 0;
+	sensors[nbSensors].fValue = 0;
+	sensors[nbSensors].sensitivity = 1;
+	sensors[nbSensors].type = SIMPLE;
 	sensors[nbSensors].isDigital = true;
-
-	if(pinmode == INPUT_PULLUP) {
-		sensors[nbSensors].invertValue = true;
-	}
-	else {	
-		sensors[nbSensors].invertValue = false;
-	}
-
+	
+	if(pinmode == INPUT_PULLUP) sensors[nbSensors].invertValue = true;
+	else sensors[nbSensors].invertValue = false;
 	pinMode(pin, pinmode);
+
+	nbSensors++;
 }
 
-void SensorShield::addAnalogSensor() {
+void SensorShield::addAnalogSensor(String sensorID, int pin) {
+	sensors[nbSensors].sensorID = sensorID;
+	sensors[nbSensors].pin = pin;
+	sensors[nbSensors].value = 0;
+	sensors[nbSensors].fValue = 0;
+	sensors[nbSensors].sensitivity = 1;
+	sensors[nbSensors].type = SIMPLE;
 	sensors[nbSensors].isDigital = false;
 	sensors[nbSensors].invertValue = false;
-	sensors[nbSensors].min = analogMin;
-	sensors[nbSensors].max = analogMax;
+	sensors[nbSensors].min = 0;
+	sensors[nbSensors].max = 0;
+
+	nbSensors++;
 }
 
 /////////////////////////////////////////////////////////////////////
-void SensorShield::addSensor(String sensorID, int(*custFunction)()) {
+void SensorShield::addFunctionSensor(String sensorID, int(*custFunction)()) {
 	sensors[nbSensors].sensorID = sensorID;
 	sensors[nbSensors].value = 0;
-	sensors[nbSensors].sensitivity = sensitivity;
+	sensors[nbSensors].sensitivity = 1;
 	sensors[nbSensors].type = INT_FUNCTION;
 	sensors[nbSensors].customSensorInt = custFunction;
 	nbSensors++;
 }
 
-void SensorShield::addSensor(String sensorID, float(*custFunction)()) {
+void SensorShield::addFunctionSensor(String sensorID, float(*custFunction)()) {
 	sensors[nbSensors].sensorID = sensorID;
 	sensors[nbSensors].fValue = 0;
-	sensors[nbSensors].sensitivity = sensitivity;
+	sensors[nbSensors].sensitivity = 1;
 	sensors[nbSensors].type = FLOAT_FUNCTION;
 	sensors[nbSensors].customSensorFloat = custFunction;
 	nbSensors++;
 }
 
 /////////////////////////////////////////////////////////////////////
-void SensorShield::setSensorSensitivity(float _sensitivity) {
-	sensitivity = _sensitivity;
-	for (int i = 0; i < nbSensors; ++i) {
-		if(sensors[i].isDigital == false) {
-			sensors[i].sensitivity = _sensitivity;
-		}
-	}
-}
-
 void SensorShield::setSensorSensitivity(String sensorID, float _sensitivity) {
 	for (int i = 0; i < nbSensors; ++i) {
 		if(sensors[i].sensorID == sensorID) {
@@ -127,27 +88,6 @@ void SensorShield::setSensorSensitivity(String sensorID, float _sensitivity) {
 }
 
 /////////////////////////////////////////////////////////////////////
-void SensorShield::invertSensorValue(String sensorID) {
-	for (int i = 0; i < nbSensors; ++i) {
-		if(sensors[i].sensorID == sensorID) {
-			sensors[i].invertValue = true;
-			return;
-		}
-	}
-}
-
-/////////////////////////////////////////////////////////////////////
-void SensorShield::setSensorLimits(int min, int max) {
-	analogMin = min;
-	analogMax = max;
-	for (int i = 0; i < nbSensors; ++i) {
-		if(sensors[i].isDigital == false) {
-			sensors[i].min = min;
-			sensors[i].max = max;
-		}
-	}
-}
-
 void SensorShield::setSensorLimits(String sensorID, int min, int max) {
 	for (int i = 0; i < nbSensors; ++i) {
 		if(sensors[i].sensorID == sensorID) {
@@ -220,17 +160,15 @@ void SensorShield::update(bool printJSON) {
 					}
 				}
 				else {
-					if(sensors[i].invertValue == true) {
-						tmpValue = 1023 - analogRead(sensors[i].pin);
-					}
-					else {	
-						tmpValue = analogRead(sensors[i].pin);
-					}
+					tmpValue = analogRead(sensors[i].pin);
 
 					if(abs(sensors[i].value - tmpValue) >= sensors[i].sensitivity) {
 						sensors[i].value = tmpValue;
 						
-						if(sensors[i].value >= sensors[i].min && sensors[i].value <= sensors[i].max) {
+						if(sensors[i].min == sensors[i].max) {
+							hasNewValue = true;
+						}
+						else if(sensors[i].value >= sensors[i].min && sensors[i].value <= sensors[i].max) {
 							hasNewValue = true;
 						}
 					}

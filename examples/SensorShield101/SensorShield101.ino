@@ -22,9 +22,9 @@ void setup()
     // board.setAnalogPinsRange( A0, A15 );
 
     // add analog/digital sensors, 
-    board.addSensor( "btn1", 2 );
-    board.addSensor( "btn2", 8, INPUT_PULLUP );
-    board.addSensor( "pot1", A0 );
+    board.addDigitalSensor( "btn1", 2 );
+    board.addDigitalSensor( "btn2", 8, INPUT_PULLUP );
+    board.addAnalogSensor( "pot1", A0 );
 
     // set minimal change on analog sensor before updating its value 
     board.setSensorSensitivity( "pot1", 10 );

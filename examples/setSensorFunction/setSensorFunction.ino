@@ -28,7 +28,7 @@ float convertToCelsius( int value ){ //value parameter is the value of the senso
 void setup() {
   board.init(); // initialize sensorShield
 
-  board.addSensor("tmp36", A0); // add a sensor
+  board.addAnalogSensor("tmp36", A0); // add a sensor
   board.setSensorProcess( "tmp36", convertToCelsius ); // set a custom function for "tmp36" sensor
   board.setSensorSensitivity( "tmp36", 0.6 ); // sensitivity will be applied to computed temperature in Celsius
 }

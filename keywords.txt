@@ -12,7 +12,6 @@ setAnalogPinsRange	KEYWORD2
 addSensor	KEYWORD2
 setSensorSensitivity	KEYWORD2
 setSensorLimits	KEYWORD2
-invertSensorValue	KEYWORD2
 setSensorFunction	KEYWORD2
 setSensorProcess	KEYWORD2
 update	KEYWORD2

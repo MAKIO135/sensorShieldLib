@@ -5,8 +5,8 @@
 
  Example for using Function as Sensor
  ************************************
- void SensorShield::addSensor( String sensorID, int( *custFunction )() );
- void SensorShield::addSensor( String sensorID, float( *custFunction )() );
+ void SensorShield::addFunctionSensor( String sensorID, int( *custFunction )() );
+ void SensorShield::addFunctionSensor( String sensorID, float( *custFunction )() );
 
  .you can use a function as a sensor
  .the function must return a float or an int
@@ -22,7 +22,7 @@ int secondsPassed() {
 
 void setup() {
   board.init();
-  board.addSensor("seconds", secondsPassed);
+  board.addFunctionSensor("seconds", secondsPassed);
 }
 
 void loop() {
